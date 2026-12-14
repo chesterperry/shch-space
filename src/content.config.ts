@@ -15,7 +15,7 @@ const contentRoot = process.env.OBSIDIAN_VAULT_PATH || bundledContentRoot
 const siteContent = defineCollection({
   loader: glob({
     base: contentRoot,
-    pattern: "**/*.{md,mdx}",
+    pattern: ["**/*.{md,mdx}", "!archive/**"],
   }),
   schema: ({ image }) =>
     z.object({

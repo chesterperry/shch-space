@@ -1,22 +1,79 @@
-<div class="about-copy">
+---
+import type { SiteEntry } from "../lib/content"
+
+interface Props {
+  projects: SiteEntry["data"][]
+}
+
+const { projects } = Astro.props
+const blnq = projects.find(project => project.slug === "blnq-2026")
+const mita = projects.find(project => project.slug === "mita-2026")
+const archive = projects.filter(project => project !== blnq && project !== mita)
+const labels: Record<string, string> = {
+  "nda-gcc-retail-2025": "сети магазинов на Ближнем Востоке",
+  "mech-moscow-2024": "«Меча»",
+  "kixbox-b2b-2024": "Kixbox",
+  "october-skateshop-online-2024": "скейтшопа «Октябрь»",
+}
+---
+
+<article class="letter-copy">
+  <h1>SHCH — независимая студия разработки.</h1>
   <p>
-    SHCH — продуктовая студия, которая проектирует и запускает онлайн-магазины и
-    веб-сервисы.
+    Больше десяти лет мы работаем с брендами и магазинами. За это время успели
+    разобраться в торговле, логистике, дистрибьюции и поведении покупателей.
+  </p>
+  <p id="projects">
+    В 2026 году мы занимались программами лояльности, дорабатывали кассовые
+    системы и делали игры.{" "}
+    {
+      blnq && (
+        <span>
+          Для{" "}
+          <a data-project={blnq.slug} href={`/projects/${blnq.slug}/`}>
+            BLNQ
+          </a>{" "}
+          мы разработали магазин беговой экипировки и программу BLNQ PASS.
+        </span>
+      )
+    }{" "}
+    {
+      mita && (
+        <span>
+          Для{" "}
+          <a data-project={mita.slug} href={`/projects/${mita.slug}/`}>
+            Mita
+          </a>{" "}
+          собрали оптовую платформу Mizuno, где можно оформить предзаказ
+          на сезон и докупить нужные размеры со склада.
+        </span>
+      )
+    }
   </p>
   <p>
-    Более 10 лет в онлайн-ритейле. Работали с KIXBOX, Kin, Mizuno, Меч и Random
-    Identities — знаем рынок изнутри, от витрины до дистрибьюции.
+    Внутри студии мы развиваем <a href="https://bookworks.shch.one/"
+      >Bookworks</a
+    > — цифровую библиотеку японских журналов и книг. Делаем её для исследователей
+    японской культуры, студентов, байеров и стилистов.
   </p>
-  <p>Развиваем собственные инструменты для малого и среднего бизнеса:</p>
-  <ul>
-    <li>Поиск и персонализация</li>
-    <li>Аналитика в рекламе и коммуникациях</li>
-    <li>Программы лояльности</li>
-  </ul>
-  <p>
-    Связаться <a href="mailto:goto@shch.one">goto@shch.one</a> или <a
-      href="https://t.me/olegscherbinin"
-      >Telegram <span aria-hidden="true">↗</span></a
-    >
-  </p>
-</div>
+  {
+    archive.length > 0 && (
+      <p>
+        Ещё несколько проектов для{" "}
+        {archive.map(({ slug, title }, i) => (
+          <Fragment>
+            {i === 0 ? "" : i === archive.length - 1 ? " и " : ", "}
+            <a data-project={slug} href={`/projects/${slug}/`}>
+              {labels[slug] ?? title}
+            </a>
+          </Fragment>
+        ))}
+        .
+      </p>
+    )
+  }
+  <footer>
+    <a href="mailto:goto@shch.one">goto@shch.one</a>
+    <a href="https://t.me/olegscherbinin">Telegram</a>
+  </footer>
+</article>

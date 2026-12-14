@@ -1,9 +1,8 @@
 ---
-import { getImage } from "astro:assets"
+import { Image } from "astro:assets"
 import { getCollection } from "astro:content"
 
 import About from "../components/About.astro"
-import shchMark from "../images/shch-ico.png"
 import BaseLayout from "../layouts/BaseLayout.astro"
 import { byOrder, isPublished, isRussian } from "../lib/content"
 
@@ -13,126 +12,69 @@ const projects = (await getCollection("site"))
       isPublished(entry) && isRussian(entry) && entry.data.type === "project",
   )
   .sort(byOrder)
-
-const preparedProjects = await Promise.all(
-  projects.map(async project => ({
-    project,
-    preview: project.data.cover
-      ? await getImage({
-          src: project.data.cover,
-          width: 1200,
-          quality: 86,
-          format: "webp",
-        })
-      : undefined,
-  })),
-)
-
-const initialProject = preparedProjects[0]
+  .map(entry => entry.data)
 ---
 
-<BaseLayout title="Студия SHCH">
-  <section class="legacy-logo" aria-label="SHCH">
-    <img src={shchMark.src} width="111" height="106" alt="SHCH" />
-  </section>
-
-  <section class="legacy-split legacy-about">
-    <div class="legacy-panel legacy-panel--left">
-      <header class="legacy-title-block">
-        <h1>О НАС</h1>
-      </header>
-      <About />
-    </div>
-    <div class="legacy-panel legacy-panel--empty" aria-hidden="true"></div>
-  </section>
-
-  <section class="legacy-split legacy-projects" id="projects">
-    <div class="legacy-panel legacy-panel--left">
-      <header class="legacy-title-block legacy-title-block--projects">
-        <h1>ПРОЕКТЫ</h1>
-      </header>
-      <p class="legacy-intro">
-        Список наших избранных проектов. Названия кликабельны. Внутри могут быть
-        дополнительные фотографии и комментарий.
-      </p>
-      <div class="legacy-project-list">
-        {
-          preparedProjects.map(({ project, preview }) => (
-            <a
-              class="legacy-project-row"
-              href={`/projects/${project.data.slug}/`}
-              data-project-preview
-              data-image={preview?.src}
-              data-title={project.data.title}
-              data-credits={project.data.credits || ""}
-            >
-              <span>{project.data.title}</span>
-              <span>{project.data.year}</span>
-              <span>{project.data.object}</span>
-            </a>
-          ))
-        }
-      </div>
-    </div>
-
-    <aside class="legacy-panel legacy-preview" aria-live="polite">
-      <div class="legacy-preview__media">
-        {
-          initialProject?.preview && (
-            <img
-              src={initialProject.preview.src}
-              alt=""
-              data-preview-image
-              width={initialProject.preview.attributes.width}
-              height={initialProject.preview.attributes.height}
-            />
-          )
-        }
-      </div>
-      <p class="legacy-preview__caption" data-preview-caption>
-        {
-          initialProject?.project.data.credits
-            ? `Фото: ${initialProject.project.data.title} — ${initialProject.project.data.credits}`
-            : ""
-        }
-      </p>
+<BaseLayout
+  title="Студия SHCH"
+  description="SHCH — независимая студия разработки. Интернет-магазины, оптовые платформы, программы лояльности, кассовые системы, игры и библиотека Bookworks."
+>
+  <div class="letter">
+    <About projects={projects} />
+    <aside class="letter-media" aria-hidden="true">
+      <img
+        class="letter-seal"
+        src="/shch-logo.svg"
+        width="111"
+        height="106"
+        alt=""
+      />
+      {
+        projects.map(
+          project =>
+            project.cover && (
+              <figure hidden data-preview={project.slug}>
+                <Image src={project.cover} alt="" width={960} quality={86} />
+                <figcaption>
+                  {project.title}
+                  {project.year && `, ${project.year}`}
+                  {project.credits &&
+                    project.credits !== project.title &&
+                    ` — ${project.credits}`}
+                </figcaption>
+              </figure>
+            ),
+        )
+      }
     </aside>
-  </section>
+  </div>
 </BaseLayout>
 
 <script>
-  const rows = Array.from(
-    document.querySelectorAll<HTMLElement>("[data-project-preview]"),
-  )
-  const image = document.querySelector<HTMLImageElement>("[data-preview-image]")
-  const caption = document.querySelector<HTMLElement>("[data-preview-caption]")
-  let delay: number | undefined
+  const media = document.querySelector<HTMLElement>(".letter-media")!
+  const previews = media.querySelectorAll<HTMLElement>("[data-preview]")
+  const desktop = window.matchMedia("(min-width: 961px)")
 
-  const showProject = (row: HTMLElement) => {
-    const source = row.dataset.image
-    if (!image || !source) return
-
-    image.src = source
-    image.alt = ""
-    if (caption) {
-      const credits = row.dataset.credits
-      caption.textContent = credits
-        ? `Фото: ${row.dataset.title} — ${credits}`
-        : ""
+  function showPreview(slug?: string) {
+    for (const preview of previews) {
+      preview.hidden = preview.dataset.preview !== slug
     }
   }
 
-  const scheduleProject = (row: HTMLElement) => {
-    window.clearTimeout(delay)
-    delay = window.setTimeout(() => showProject(row), 250)
+  for (const link of document.querySelectorAll<HTMLAnchorElement>(
+    ".letter a[data-project]",
+  )) {
+    const show = () => {
+      if (desktop.matches) showPreview(link.dataset.project)
+    }
+    link.addEventListener("mouseenter", show)
+    link.addEventListener("focus", show)
+    link.addEventListener("mouseleave", () => showPreview())
+    link.addEventListener("blur", () => showPreview())
   }
 
-  rows.forEach(row => {
-    row.addEventListener("mouseenter", () => scheduleProject(row))
-    row.addEventListener("focus", () => scheduleProject(row))
+  desktop.addEventListener("change", () => showPreview())
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") showPreview()
   })
-
-  if (rows.length > 1) {
-    showProject(rows[Math.floor(Math.random() * rows.length)])
-  }
 </script>

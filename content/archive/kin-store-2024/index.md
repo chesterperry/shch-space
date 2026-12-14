@@ -2,7 +2,7 @@
 type: project
 title: KIN STORE
 slug: kin-store-2024
-status: published
+status: archived
 year: 2024
 object: Е-магазин
 role: Разработка
@@ -10,7 +10,7 @@ summary: Интернет-магазин KIN с локальными серви�
 cover: ./cover.jpg
 externalUrl: https://kin-store.ru
 credits: KIN, Анатолий Гращенко
-featured: true
+featured: false
 order: 40
 stack:
   - Shopify

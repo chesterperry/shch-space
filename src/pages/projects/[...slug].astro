@@ -150,7 +150,9 @@ const externalLabel = project.externalUrl
             <Image src={project.cover} alt="" quality={90} />
             {project.credits && (
               <figcaption>
-                Фото: {project.title} — {project.credits}
+                {project.credits === project.title
+                  ? project.title
+                  : `Фото: ${project.title} — ${project.credits}`}
               </figcaption>
             )}
           </figure>
