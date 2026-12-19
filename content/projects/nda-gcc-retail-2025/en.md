@@ -9,7 +9,9 @@ year: 2025
 object: Online store
 role: Development
 summary: A Shopify store and a single loyalty program for online and in-store purchases at a Middle Eastern retail chain
-cover: ./cover.png
+cover: ./shopify-pos.png
+coverAlt: Shopify POS register showing products and the order total
+credits: Shopify POS # https://www.shopify.com/pos/payments
 featured: true
 order: 10
 stack:

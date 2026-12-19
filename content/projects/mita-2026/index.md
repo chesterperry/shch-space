@@ -7,6 +7,9 @@ year: 2026
 object: B2B-платформа
 role: Разработка
 summary: Две корзины для агентства Mita. Как байеры оформляют предзаказ на сезон, заказывают новый дроп со склада и переносят закупку из Excel
+cover: ./domino.jpg
+coverAlt: Логотип Mita на спине чёрной куртки
+credits: Mita # https://www.instagram.com/p/DdUVqTpDFTU/?img_index=3
 order: 2
 stack:
   - Next.js

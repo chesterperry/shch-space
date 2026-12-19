@@ -9,6 +9,9 @@ year: 2026
 object: B2B platform
 role: Development
 summary: Two shopping carts for Mita’s wholesale buyers. Buyers can place seasonal preorders, order the latest drop from stock and import orders from Excel
+cover: ./domino.jpg
+coverAlt: Mita logo on the back of a black jacket
+credits: Mita # https://www.instagram.com/p/DdUVqTpDFTU/?img_index=3
 order: 2
 stack:
   - Next.js

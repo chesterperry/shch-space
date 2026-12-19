@@ -62,7 +62,7 @@ const externalLabel = project.externalUrl
     {
       project.cover && (
         <figure class="project-cover">
-          <Image src={project.cover} alt="" quality={90} />
+          <Image src={project.cover} alt={project.coverAlt ?? ""} quality={90} />
           {project.credits && project.credits !== project.title && (
             <figcaption>{project.credits}</figcaption>
           )}

@@ -24,6 +24,7 @@ const siteContent = defineCollection({
     z.object({
       aliases: z.array(z.string()).default([]),
       cover: image().optional(),
+      coverAlt: z.string().optional(),
       credits: z.string().optional(),
       externalUrl: z.url().optional(),
       featured: z.boolean().default(false),

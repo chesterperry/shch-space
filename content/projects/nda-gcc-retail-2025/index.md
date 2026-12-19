@@ -7,7 +7,9 @@ year: 2025
 object: Интернет-магазин
 role: Разработка
 summary: Интернет-магазин на Shopify и общая программа лояльности для сайта и касс сети на Ближнем Востоке
-cover: ./cover.png
+cover: ./shopify-pos.png
+coverAlt: Касса Shopify POS с товарами и суммой заказа на экране
+credits: Shopify POS # https://www.shopify.com/pos/payments
 featured: true
 order: 10
 stack:
