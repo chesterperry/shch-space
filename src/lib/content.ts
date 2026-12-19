@@ -1,4 +1,5 @@
-import type { CollectionEntry } from "astro:content"
+import { getCollection, type CollectionEntry } from "astro:content"
+import type { Locale } from "./locale"
 
 export type SiteEntry = CollectionEntry<"site">
 
@@ -8,7 +9,15 @@ export const byOrder = (a: SiteEntry, b: SiteEntry) =>
 export const isPublished = (entry: SiteEntry) =>
   entry.data.status === "published"
 
-export const isRussian = (entry: SiteEntry) => entry.data.locale === "ru"
+export const publishedProjects = async (lang: Locale) =>
+  (await getCollection("site"))
+    .filter(
+      entry =>
+        isPublished(entry) &&
+        entry.data.locale === lang &&
+        entry.data.type === "project",
+    )
+    .sort(byOrder)
 
 export const excerpt = (body: string | undefined, maxLength = 180) => {
   const plainText = (body || "")

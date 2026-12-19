@@ -1,26 +1,31 @@
 ---
 import { Image } from "astro:assets"
-import { getCollection } from "astro:content"
+import About from "../../components/About.astro"
+import BaseLayout from "../../layouts/BaseLayout.astro"
+import { publishedProjects } from "../../lib/content"
+import { locales, root } from "../../lib/locale"
 
-import About from "../components/About.astro"
-import BaseLayout from "../layouts/BaseLayout.astro"
-import { byOrder, isPublished, isRussian } from "../lib/content"
+export function getStaticPaths() {
+  return locales.map(lang => ({
+    params: { locale: lang === "ru" ? undefined : lang },
+    props: { lang },
+  }))
+}
 
-const projects = (await getCollection("site"))
-  .filter(
-    entry =>
-      isPublished(entry) && isRussian(entry) && entry.data.type === "project",
-  )
-  .sort(byOrder)
-  .map(entry => entry.data)
+const { lang } = Astro.props
+const projects = (await publishedProjects(lang)).map(entry => entry.data)
 ---
 
 <BaseLayout
-  title="Студия SHCH"
-  description="SHCH — независимая студия разработки. Интернет-магазины, оптовые платформы, программы лояльности, кассовые системы, игры и библиотека Bookworks."
+  lang={lang}
+  alternate={root(lang === "ru" ? "en" : "ru")}
+  title={lang === "en" ? "SHCH Studio" : "Студия SHCH"}
+  description={lang === "en"
+    ? "SHCH is an independent software studio. We build online stores, wholesale platforms, loyalty programs, point-of-sale software, games and the Bookworks library"
+    : "SHCH — независимая студия разработки. Интернет-магазины, оптовые платформы, программы лояльности, кассовые системы, игры и библиотека Bookworks"}
 >
   <div class="letter">
-    <About projects={projects} />
+    <About projects={projects} lang={lang} />
     <aside class="letter-media" aria-hidden="true">
       <img
         class="letter-seal"

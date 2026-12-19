@@ -16,6 +16,9 @@ const siteContent = defineCollection({
   loader: glob({
     base: contentRoot,
     pattern: ["**/*.{md,mdx}", "!archive/**"],
+    // Translations share a public slug, but must be distinct collection entries.
+    generateId: ({ data, entry }) =>
+      data.slug ? `${data.locale ?? "ru"}/${data.slug}` : entry,
   }),
   schema: ({ image }) =>
     z.object({

@@ -1,74 +1,101 @@
 ---
 import type { SiteEntry } from "../lib/content"
+import { projectUrl, type Locale } from "../lib/locale"
 
 interface Props {
   projects: SiteEntry["data"][]
+  lang: Locale
 }
 
-const { projects } = Astro.props
+const { projects, lang } = Astro.props
+const en = lang === "en"
 const blnq = projects.find(project => project.slug === "blnq-2026")
 const mita = projects.find(project => project.slug === "mita-2026")
 const archive = projects.filter(project => project !== blnq && project !== mita)
 const labels: Record<string, string> = {
-  "nda-gcc-retail-2025": "сети магазинов на Ближнем Востоке",
-  "mech-moscow-2024": "«Меча»",
+  "nda-gcc-retail-2025": en
+    ? "a retail chain in the Middle East"
+    : "сети магазинов на Ближнем Востоке",
+  "mech-moscow-2024": en ? "Mech" : "Меча",
   "kixbox-b2b-2024": "Kixbox",
-  "october-skateshop-online-2024": "скейтшопа «Октябрь»",
+  "october-skateshop-online-2024": en
+    ? "Oktyabr Skateshop"
+    : "скейтшопа «Октябрь»",
 }
 ---
 
 <article class="letter-copy">
-  <h1>SHCH — независимая студия разработки.</h1>
-  <p>
-    Больше десяти лет мы работаем с брендами и магазинами. За это время успели
-    разобраться в торговле, логистике, дистрибьюции и поведении покупателей.
-  </p>
+  <h1>
+    {
+      en
+        ? "SHCH is an independent software studio"
+        : "SHCH — независимая студия разработки"
+    }
+  </h1>
   <p id="projects">
-    В 2026 году мы занимались программами лояльности, дорабатывали кассовые
-    системы и делали игры.{" "}
     {
-      blnq && (
-        <span>
-          Для{" "}
-          <a data-project={blnq.slug} href={`/projects/${blnq.slug}/`}>
-            BLNQ
-          </a>{" "}
-          мы разработали магазин беговой экипировки и программу BLNQ PASS.
-        </span>
-      )
-    }{" "}
-    {
-      mita && (
-        <span>
-          Для{" "}
-          <a data-project={mita.slug} href={`/projects/${mita.slug}/`}>
-            Mita
-          </a>{" "}
-          собрали оптовую платформу Mizuno, где можно оформить предзаказ
-          на сезон и докупить нужные размеры со склада.
-        </span>
-      )
+      en
+        ? "We’ve worked with brands and retailers for over a decade. In 2026 we customized point-of-sale systems, launched loyalty programs and made games"
+        : "Больше десяти лет работаем с брендами и магазинами. В 2026 году дорабатывали кассы, запускали программы лояльности и делали игры"
     }
   </p>
+  {
+    blnq && (
+      <p>
+        {en
+          ? "We built the online store and loyalty program for running brand "
+          : "Для бренда "}
+        <a data-project={blnq.slug} href={projectUrl(lang, blnq.slug)}>
+          BLNQ
+        </a>
+        {en
+          ? ". You can join BLNQ PASS a month after your first order and still earn points on it"
+          : " сделали магазин беговой экипировки и программу лояльности BLNQ PASS. Баллы за первый заказ получит даже тот, кто зарегистрируется через месяц"}
+      </p>
+    )
+  }
+  {
+    mita && (
+      <p>
+        {en
+          ? "On the wholesale site we built for the agency "
+          : "Для агентства "}
+        <a data-project={mita.slug} href={projectUrl(lang, mita.slug)}>
+          Mita
+        </a>
+        {en
+          ? ", buyers have two carts. One holds their spring preorder. The other is for pieces from the latest drop that are ready to ship"
+          : " разработали оптовую витрину с двумя корзинами. В одной байер собирает коллекцию на весну, в другой заказывает со склада вещи из нового дропа"}
+      </p>
+    )
+  }
   <p>
-    Внутри студии мы развиваем <a href="https://bookworks.shch.one/"
+    {!en && "У нас есть и свой проект — "}<a href="https://bookworks.shch.one/"
       >Bookworks</a
-    > — цифровую библиотеку японских журналов и книг. Делаем её для исследователей
-    японской культуры, студентов, байеров и стилистов.
+    >{
+      en
+        ? " is our own project. We’re building a digital library of Japanese magazines and books for scholars of Japanese culture, students, buyers and stylists"
+        : ". Собираем цифровую библиотеку японских журналов и книг для исследователей японской культуры, студентов, байеров и стилистов"
+    }
   </p>
   {
     archive.length > 0 && (
       <p>
-        Ещё несколько проектов для{" "}
+        {en ? "We’ve also worked with " : "Ещё несколько проектов для "}
         {archive.map(({ slug, title }, i) => (
           <Fragment>
-            {i === 0 ? "" : i === archive.length - 1 ? " и " : ", "}
-            <a data-project={slug} href={`/projects/${slug}/`}>
+            {i === 0
+              ? ""
+              : i === archive.length - 1
+                ? en
+                  ? " and "
+                  : " и "
+                : ", "}
+            <a data-project={slug} href={projectUrl(lang, slug)}>
               {labels[slug] ?? title}
             </a>
           </Fragment>
         ))}
-        .
       </p>
     )
   }

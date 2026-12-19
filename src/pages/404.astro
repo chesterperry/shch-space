@@ -2,7 +2,12 @@
 import BaseLayout from "../layouts/BaseLayout.astro"
 ---
 
-<BaseLayout title="404: по данному адресу страницы нет">
+<BaseLayout
+  notFound
+  canonicalPath="/404.html"
+  alternate="/en/404/"
+  title="404: по данному адресу страницы нет"
+>
   <section class="legacy-not-found">
     <div>
       <p>404: по данному адресу ничего нет</p>

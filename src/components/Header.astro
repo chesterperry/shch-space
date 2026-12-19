@@ -1,9 +1,37 @@
 ---
+import { locales, root, type Locale } from "../lib/locale"
+
+interface Props {
+  lang: Locale
+  paths: Partial<Record<Locale, string>>
+}
+const { lang, paths } = Astro.props
 const currentYear = new Date().getFullYear()
+const en = lang === "en"
 ---
 
 <header class="legacy-header">
-  <a href="/" aria-label="Студия SHCH — главная">
-    Студия SHCH © {currentYear}
+  <a
+    href={root(lang)}
+    aria-label={en ? "SHCH Studio home" : "Студия SHCH — главная"}
+  >
+    {en ? "SHCH Studio" : "Студия SHCH"} © {currentYear}
   </a>
+  {
+    paths.ru && paths.en && (
+      <nav aria-label={en ? "Language" : "Язык"}>
+        {locales.map(code => (
+          <a
+            href={paths[code]}
+            lang={code}
+            hreflang={code}
+            aria-label={code === "ru" ? "Русский" : "English"}
+            aria-current={lang === code ? "page" : undefined}
+          >
+            {code.toUpperCase()}
+          </a>
+        ))}
+      </nav>
+    )
+  }
 </header>

@@ -1,0 +1,129 @@
+---
+import { Image } from "astro:assets"
+import { render } from "astro:content"
+import BaseLayout from "../../../layouts/BaseLayout.astro"
+import { publishedProjects } from "../../../lib/content"
+import { locales, projectUrl, root } from "../../../lib/locale"
+
+export async function getStaticPaths() {
+  const groups = await Promise.all(locales.map(publishedProjects))
+  const all = groups.flat()
+  return groups.flatMap(projects =>
+    projects.flatMap((entry, index) => {
+      const { slug, aliases, locale, translationKey = slug } = entry.data
+      const alternate = all.find(
+        ({ data }) =>
+          data.locale !== locale &&
+          (data.translationKey ?? data.slug) === translationKey,
+      )
+      return [slug, ...aliases].map(path => ({
+        params: { locale: locale === "ru" ? undefined : locale, slug: path },
+        props: {
+          entry,
+          alternate:
+            alternate && projectUrl(alternate.data.locale, alternate.data.slug),
+          previous: projects[index - 1],
+          next: projects[index + 1],
+        },
+      }))
+    }),
+  )
+}
+
+const { entry, previous, next, alternate } = Astro.props
+const { Content } = await render(entry)
+const project = entry.data
+const lang = project.locale
+const en = lang === "en"
+const facts = [
+  [en ? "Year" : "Период", project.year],
+  [en ? "Role" : "Роль", project.role],
+  [en ? "Type" : "Тип", project.object],
+]
+const externalLabel = project.externalUrl
+  ? new URL(project.externalUrl).hostname
+      .replace(/^www\./, "")
+      .replace(/(?=skateshop\.)/, "\u200b")
+  : undefined
+---
+
+<BaseLayout
+  title={project.title}
+  description={project.summary}
+  canonicalPath={projectUrl(lang, project.slug)}
+  alternate={alternate}
+  lang={project.locale}
+>
+  <article class="project">
+    <a class="project-back" href={root(lang) + "#projects"}
+      >{en ? "← All projects" : "← Все проекты"}</a
+    >
+    <h1>{project.title}</h1>
+    {
+      project.cover && (
+        <figure class="project-cover">
+          <Image src={project.cover} alt="" quality={90} />
+          {project.credits && project.credits !== project.title && (
+            <figcaption>{project.credits}</figcaption>
+          )}
+        </figure>
+      )
+    }
+    <div class="project-story">
+      <Content />
+    </div>
+    <dl
+      class="project-facts"
+      aria-label={en ? "Project details" : "Детали проекта"}
+    >
+      {
+        facts.map(
+          ([label, value]) =>
+            value && (
+              <div>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ),
+        )
+      }
+      {
+        project.externalUrl && (
+          <div>
+            <dt>{en ? "Website ↗" : "Ссылка ↗"}</dt>
+            <dd>
+              <a href={project.externalUrl}>{externalLabel}</a>
+            </dd>
+          </div>
+        )
+      }
+      {
+        project.stack.length > 0 && (
+          <div class="project-stack">
+            <dt>{en ? "Stack" : "Стек"}</dt>
+            <dd>{project.stack.join("\u00a0/ ")}</dd>
+          </div>
+        )
+      }
+    </dl>
+    <nav
+      class="project-nav"
+      aria-label={en ? "Other projects" : "Другие проекты"}
+    >
+      {
+        previous && (
+          <a rel="prev" href={projectUrl(lang, previous.data.slug)}>
+            ← {previous.data.title}
+          </a>
+        )
+      }
+      {
+        next && (
+          <a rel="next" href={projectUrl(lang, next.data.slug)}>
+            {next.data.title} →
+          </a>
+        )
+      }
+    </nav>
+  </article>
+</BaseLayout>
