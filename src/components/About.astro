@@ -15,12 +15,12 @@ const archive = projects.filter(project => project !== blnq && project !== mita)
 const labels: Record<string, string> = {
   "nda-gcc-retail-2025": en
     ? "a retail chain in the Middle East"
-    : "сети магазинов на Ближнем Востоке",
-  "mech-moscow-2024": en ? "Mech" : "Меча",
-  "kixbox-b2b-2024": "Kixbox",
+    : "сайт для сети магазинов на Ближнем Востоке",
+  "mech-moscow-2024": "Mech",
+  "kixbox-b2b-2024": en ? "Kixbox" : "оптовую платформу для Kixbox",
   "october-skateshop-online-2024": en
     ? "Oktyabr Skateshop"
-    : "скейтшопа «Октябрь»",
+    : "интернет‑магазин для скейтшопа «Октябрь»",
 }
 ---
 
@@ -29,14 +29,14 @@ const labels: Record<string, string> = {
     {
       en
         ? "SHCH is an independent software studio"
-        : "SHCH — независимая студия разработки"
+        : "SHCH — московская студия разработки"
     }
   </h1>
   <p id="projects">
     {
       en
         ? "We’ve worked with brands and retailers for over a decade. In 2026 we customized point-of-sale systems, launched loyalty programs and made games"
-        : "Больше десяти лет работаем с брендами и магазинами. В 2026 году дорабатывали кассы, запускали программы лояльности и делали игры"
+        : "10+ лет в индустрии моды и маркетинге, 7+ лет в e‑commerce и веб-разработке. Работаем с брендами, розничными сетями и агентствами. В 2026 году делали программы лояльности, игры и онлайн-платформы"
     }
   </p>
   {
@@ -50,7 +50,7 @@ const labels: Record<string, string> = {
         </a>
         {en
           ? ". You can join BLNQ PASS a month after your first order and still earn points on it"
-          : " сделали магазин беговой экипировки и программу лояльности BLNQ PASS. Баллы за первый заказ получит даже тот, кто зарегистрируется через месяц"}
+          : " разработали онлайн-магазин с журналом и программой лояльности с бонусной и реферальной механиками"}
       </p>
     )
   }
@@ -65,23 +65,23 @@ const labels: Record<string, string> = {
         </a>
         {en
           ? ", buyers have two carts. One holds their spring preorder. The other is for pieces from the latest drop that are ready to ship"
-          : " разработали оптовую витрину с двумя корзинами. В одной байер собирает коллекцию на весну, в другой заказывает со склада вещи из нового дропа"}
+          : " собрали оптовую платформу с двумя независимыми корзинами — для фристока и предзаказа будущих коллекций"}
       </p>
     )
   }
   <p>
-    {!en && "У нас есть и свой проект — "}<a href="https://bookworks.shch.one/"
+    {!en && "Наш проект "}<a href="https://bookworks.shch.one/"
       >Bookworks</a
     >{
       en
         ? " is our own project. We’re building a digital library of Japanese magazines and books for scholars of Japanese culture, students, buyers and stylists"
-        : ". Собираем цифровую библиотеку японских журналов и книг для исследователей японской культуры, студентов, байеров и стилистов"
+        : " — цифровая библиотека японских журналов о моде и повседневной культуре для студентов и специалистов. Более 500 архивных и современных выпусков, 70+ с полным переводом"
     }
   </p>
   {
     archive.length > 0 && (
       <p>
-        {en ? "We’ve also worked with " : "Ещё несколько проектов для "}
+        {en ? "We’ve also worked with " : "Ещё делали "}
         {archive.map(({ slug, title }, i) => (
           <Fragment>
             {i === 0
@@ -91,9 +91,13 @@ const labels: Record<string, string> = {
                   ? " and "
                   : " и "
                 : ", "}
-            <a data-project={slug} href={projectUrl(lang, slug)}>
-              {labels[slug] ?? title}
-            </a>
+            {!en && slug === "mech-moscow-2024" ? (
+              "игру для Меча и Hikes"
+            ) : (
+              <a data-project={slug} href={projectUrl(lang, slug)}>
+                {labels[slug] ?? title}
+              </a>
+            )}
           </Fragment>
         ))}
       </p>

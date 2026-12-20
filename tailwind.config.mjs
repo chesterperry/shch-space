@@ -1,4 +1,4 @@
-const family = ['"IBM Plex Mono"', "monospace"]
+const family = ["Lilex", "monospace"]
 
 /** @type {import('tailwindcss').Config} */
 export default {
